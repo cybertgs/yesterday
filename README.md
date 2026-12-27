@@ -1,7 +1,11 @@
-# Yesterday — site public (GitHub Pages)
+# Yesterday
 
-Version publique du site Yesterday : collections Épine / Tige / Pétale, compte à rebours, duel, liste d'attente HIER10, Participation, personnalisation et service client.
+Hier construit notre futur. Portez ses fleurs.
 
-Cette version ne contient ni back-office, ni bouton Gestion, ni mot de passe : les clients ne voient que le site. Le back-office complet reste dans l'application privée de Johan (ZIP séparé, à ne pas publier).
+Site officiel de la marque Yesterday — collections Épine et Pétale, premier drop bientôt.
 
-Limite à connaître avant promotion : les inscriptions sont stockées sur l'appareil de chaque visiteur (localStorage), elles ne remontent pas encore à Johan. Brancher un service de formulaire gratuit (Formspree ou équivalent) avant de pousser la publicité, sinon les inscrits seront perdus.
+- Liste d'attente ouverte : -10 % avec le code HIER10, réservé aux 10 premiers clients
+- Instagram : @yesterday.marque
+- Contact : yesterday.marque@outlook.com
+
+© Yesterday — Villeurbanne, Lyon.
