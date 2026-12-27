@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Yesterday — Hier construit notre futur</title>
+<meta name="description" content="Yesterday, marque de vêtements. Épine, Tige, Pétale. Liste d'attente ouverte : -10 % avec HIER10, 10 premiers clients uniquement.">
+<meta name="theme-color" content="#04140e">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#04140e;--bg2:#071f15;--ink:#f3ead9;--muted:#b9ac96;--red:#b3122e;--red2:#e0263f;--rose:#d8a4a4;--green:#0e5c3a;--card:#0a2418;--line:rgba(243,234,217,.16);--accent:#e0263f;--halo:rgba(224,38,63,.55)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:Georgia,'Times New Roman',serif;overflow-x:hidden}
+body.theme-tige{--accent:#2fae72;--halo:rgba(47,174,114,.5)}
+body.theme-petale{--accent:#e58aa5;--halo:rgba(229,138,165,.55)}
+a{color:inherit}
+header{position:fixed;inset:0 0 auto 0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:linear-gradient(rgba(4,20,14,.92),rgba(4,20,14,0));font-family:Arial,sans-serif}
+header .brand{font-weight:900;letter-spacing:.25em;font-size:14px}
+header nav{display:flex;gap:16px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+header nav a{text-decoration:none;opacity:.85}
+@media(max-width:720px){header nav a:not(.keep){display:none}}
+.hero{min-height:100svh;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:90px 16px 120px;overflow:hidden;background:radial-gradient(ellipse at 50% 42%,var(--bg2),var(--bg) 70%)}
+.hero h1{font-size:clamp(52px,13.5vw,210px);line-height:.9;font-style:italic;font-weight:900;letter-spacing:-.02em;position:relative;z-index:1}
+.hero .rosewrap{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:2;pointer-events:none;transition:transform .25s ease-out}
+.hero .rosewrap::before{content:"";position:absolute;inset:-38%;background:radial-gradient(circle,var(--halo),transparent 65%);filter:blur(18px);animation:pulse 3.2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.65;transform:scale(1)}50%{opacity:1;transform:scale(1.12)}}
+.hero img.logo{width:min(46vw,340px);position:relative;filter:drop-shadow(0 0 24px var(--halo))}
+.petal{position:absolute;border-radius:80% 0 80% 0;background:linear-gradient(135deg,var(--red2),#5c0a18);opacity:.8;animation:fall linear infinite;z-index:1}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(340deg)}}
+.hero .tag{position:relative;z-index:3;margin-top:26vh;font-size:clamp(17px,2.6vw,26px);font-style:italic}
+.hero .micro{position:absolute;font-family:Arial,sans-serif;font-size:11px;letter-spacing:.22em;text-transform:uppercase;opacity:.8;z-index:3}
+.micro.tl{top:76px;left:20px}.micro.tr{top:76px;right:20px}.micro.bl{bottom:118px;left:20px;font-family:Georgia,serif;font-size:30px;font-style:italic;text-transform:none;letter-spacing:0}
+.micro.br{bottom:118px;right:20px}
+.selectors{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;gap:22px;z-index:4;font-family:Arial,sans-serif}
+.sel{width:58px;height:58px;border-radius:50%;border:2px solid transparent;cursor:pointer;color:#fff;font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;transition:.2s}
+.sel.epine{background:radial-gradient(circle at 35% 30%,#e0263f,#4a0812)}
+.sel.tige{background:radial-gradient(circle at 35% 30%,#2fae72,#06301d)}
+.sel.petale{background:radial-gradient(circle at 35% 30%,#f2b8c6,#8c2b44)}
+.sel.active{border-color:var(--ink);transform:scale(1.14)}
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:12px 0;font-family:Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;font-size:12px;white-space:nowrap}
+.marquee div{display:inline-block;animation:scroll 26s linear infinite}
+@keyframes scroll{to{transform:translateX(-50%)}}
+section{max-width:1120px;margin:0 auto;padding:76px 20px}
+h2{font-size:clamp(32px,6vw,58px);font-style:italic;margin-bottom:14px}
+.sub{color:var(--muted);max-width:680px;line-height:1.65;margin-bottom:34px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card .gamme{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--rose)}
+.card h3{font-size:26px;font-style:italic;margin:8px 0}
+.card p{color:var(--muted);line-height:1.55;font-size:15px}
+.price{font-size:30px;margin-top:16px}
+.btn{display:inline-block;background:var(--accent);color:#fff;border:0;border-radius:999px;padding:14px 26px;font-family:Arial,sans-serif;font-weight:700;letter-spacing:.06em;cursor:pointer;text-decoration:none;transition:.2s}
+.btn:hover{filter:brightness(1.15)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.count{display:flex;gap:14px;flex-wrap:wrap}
+.count div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 22px;text-align:center;min-width:96px}
+.count b{font-size:40px;display:block}
+.count span{font-family:Arial,sans-serif;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+.duel{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duel button{border-radius:20px;padding:34px 18px;font-family:Georgia,serif;font-size:30px;font-style:italic;color:#fff;cursor:pointer;border:2px solid transparent}
+.duel .e{background:linear-gradient(160deg,#5c0a18,#16040a)}
+.duel .p{background:linear-gradient(160deg,#0e5c3a,#04140e)}
+.duel button.active{border-color:var(--ink)}
+.bar{height:12px;border-radius:99px;background:#123626;overflow:hidden;margin-top:18px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--red2),var(--rose));transition:width .5s}
+form{display:grid;gap:14px;max-width:560px}
+label{font-family:Arial,sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+input,select,textarea{width:100%;background:#061a10;border:1px solid var(--line);border-radius:12px;color:var(--ink);padding:14px;font-size:16px;font-family:Arial,sans-serif}
+textarea{min-height:110px}
+.check{display:flex;gap:10px;align-items:flex-start;font-family:Arial,sans-serif;font-size:14px;color:var(--muted);text-transform:none;letter-spacing:0}
+.check input{width:auto;margin-top:3px}
+.promo{background:linear-gradient(135deg,#5c0a18,#0a2418);border:1px solid var(--red2);border-radius:20px;padding:26px;margin-bottom:28px}
+.promo b.code{font-size:34px;letter-spacing:.2em}
+.ok{background:#0d3520;border:1px solid #2fae72;border-radius:14px;padding:16px;display:none}
+details{border-bottom:1px solid var(--line);padding:18px 0}
+summary{cursor:pointer;font-size:20px;font-style:italic}
+details p{color:var(--muted);line-height:1.6;margin-top:10px}
+footer{border-top:1px solid var(--line);padding:44px 20px 110px;text-align:center;color:var(--muted)}
+footer img{width:110px;opacity:.9}
+.mantra{font-style:italic;font-size:19px;color:var(--ink);max-width:720px;margin:18px auto;line-height:1.6}
+.bottomnav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:60;display:flex;gap:4px;background:rgba(6,26,16,.92);border:1px solid var(--line);border-radius:999px;padding:6px;backdrop-filter:blur(10px);font-family:Arial,sans-serif}
+.bottomnav button{background:transparent;border:0;color:var(--ink);padding:10px 18px;border-radius:999px;cursor:pointer;font-weight:700}
+.bottomnav button.active{background:var(--accent);color:#fff}
+.small{font-size:13px;color:var(--muted);line-height:1.55;font-family:Arial,sans-serif}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">YESTERDAY</div>
+  <nav>
+    <a href="#collections">Collections</a>
+    <a href="#manifeste">Manifeste</a>
+    <a href="#duel">Duel</a>
+    <a class="keep" href="#attente">Liste d'attente</a>
+  </nav>
+</header>
+
+<main id="site">
+  <div class="hero" id="hero">
+    <div class="micro tl">Hier est mort.</div>
+    <div class="micro tr">Épine ou Pétale ?</div>
+    <h1>YESTERDAY</h1>
+    <div class="rosewrap" id="rosewrap"><img class="logo" src="icons/logo.png" alt="Rose Yesterday"></div>
+    <p class="tag" id="heroTag">Hier construit notre futur. Portez ses fleurs.</p>
+    <div class="micro bl" id="gammeName">Épine</div>
+    <div class="micro br">Scroll pour entrer ↓</div>
+    <div class="selectors">
+      <button class="sel epine active" data-theme="epine" aria-label="Gamme Épine">Épine</button>
+      <button class="sel tige" data-theme="tige" aria-label="Gamme Tige">Tige</button>
+      <button class="sel petale" data-theme="petale" aria-label="Gamme Pétale">Pétale</button>
+    </div>
+  </div>
+
+  <div class="marquee"><div>Épine — Tige — Pétale — Hier construit notre futur — Liste d'attente ouverte — HIER10 pour les 10 premiers clients — Épine — Tige — Pétale — Hier construit notre futur — Liste d'attente ouverte — HIER10 pour les 10 premiers clients —&nbsp;</div></div>
+
+  <section id="collections" data-section="collections">
+    <h2>Les collections</h2>
+    <p class="sub">Trois gammes, une rose. L'épine pour blesser, la tige pour tenir, le pétale pour tomber.</p>
+    <div class="grid" id="products"></div>
+  </section>
+
+  <section id="manifeste" data-section="manifeste">
+    <h2>Manifeste</h2>
+    <p class="sub" id="manifestoText">Nous n'enterrons pas une foi. Nous enterrons une mode sans âme. Chaque classique a déjà vécu : à toi de lui donner une deuxième vie. Nous vendons des histoires, nous prenons des risques, et nous ne demandons pas la permission.</p>
+    <h2 style="margin-top:40px">Premier drop</h2>
+    <p class="sub">Le compte à rebours a commencé. Inscris-toi à la liste d'attente pour être prévenu en premier.</p>
+    <div class="count">
+      <div><b id="cdJ">–</b><span>Jours</span></div>
+      <div><b id="cdH">–</b><span>Heures</span></div>
+      <div><b id="cdM">–</b><span>Minutes</span></div>
+      <div><b id="cdS">–</b><span>Secondes</span></div>
+    </div>
+  </section>
+
+  <section id="duel" data-section="duel">
+    <h2>Épine ou Pétale ?</h2>
+    <p class="sub">Même rose. Deux caractères. Choisis ton camp.</p>
+    <div class="duel">
+      <button class="e" id="voteEpine">Épine<br><span id="scoreE">0</span></button>
+      <button class="p" id="votePetale">Pétale<br><span id="scoreP">0</span></button>
+    </div>
+    <div class="bar"><i id="duelBar" style="width:50%"></i></div>
+    <p class="small" id="duelText" style="margin-top:10px"></p>
+  </section>
+
+  <section id="attente" data-section="attente">
+    <h2>Liste d'attente</h2>
+    <div class="promo">
+      <p id="promoLine">Les 10 premiers clients reçoivent <b>-10 %</b> avec le code</p>
+      <b class="code" id="promoCode">HIER10</b>
+      <p class="small" id="placesText"></p>
+    </div>
+    <form id="waitForm">
+      <div><label>Prénom</label><input required name="prenom" autocomplete="given-name" placeholder="Ton prénom"></div>
+      <div><label>Email</label><input required type="email" name="email" autocomplete="email" placeholder="ton@email.fr"></div>
+      <div><label>Ton camp</label>
+        <select name="camp"><option>Épine</option><option>Pétale</option><option>Tige</option></select></div>
+      <div><label>Pièce souhaitée</label>
+        <select name="piece"><option>T-shirt</option><option>Sweat à capuche</option><option>Les deux</option></select></div>
+      <label class="check"><input type="checkbox" required name="consent"> J'accepte de recevoir les nouvelles du premier drop Yesterday par email. Désinscription possible à tout moment.</label>
+      <button class="btn" type="submit">Rejoindre la liste d'attente</button>
+      <div class="ok" id="waitOk"></div>
+    </form>
+  </section>
+
+  <section id="participation" data-section="participation">
+    <h2>Participation</h2>
+    <p class="sub">Yesterday ne se fera pas sans vous. Propose une pièce, une collection, une histoire. Les idées retenues seront citées sur @yesterday.marque, avec ton accord.</p>
+    <form id="ideaForm">
+      <div><label>Catégorie</label><select name="categorie"><option>Nouvelle pièce</option><option>Nouvelle collection</option><option>Histoire / campagne</option><option>Autre idée</option></select></div>
+      <div><label>Titre de ton idée</label><input required name="titre"></div>
+      <div><label>Ton idée</label><textarea required name="idee"></textarea></div>
+      <div><label>Prénom</label><input required name="prenom"></div>
+      <div><label>Email</label><input required type="email" name="email"></div>
+      <label class="check"><input type="checkbox" required> J'accepte que Yesterday lise mon idée et me recontacte.</label>
+      <button class="btn" type="submit">Envoyer mon idée</button>
+      <div class="ok" id="ideaOk">Votre idée est entre de bonnes mains. 🌹</div>
+    </form>
+  </section>
+
+  <section id="personnalisation" data-section="personnalisation">
+    <h2>Personnalisation</h2>
+    <p class="sub">Broderie personnalisée au fil d'or : <b>+15 €</b>. Choisis ta pièce, on calcule le prix.</p>
+    <form id="persoForm">
+      <div><label>Pièce</label><select name="piece" id="persoPiece"></select></div>
+      <div><label>Emplacement</label><select name="emplacement"><option>Poitrine, haut côté droit</option><option>Manche</option><option>Dos</option></select></div>
+      <div><label>Prénom</label><input required name="prenom"></div>
+      <div><label>Email</label><input required type="email" name="email"></div>
+      <p class="price" id="persoPrice"></p>
+      <button class="btn" type="submit">Demander cette personnalisation</button>
+      <div class="ok" id="persoOk">Demande reçue. On te répond avant le drop. 🌹</div>
+    </form>
+  </section>
+
+  <section id="service" data-section="service">
+    <h2>Service client</h2>
+    <p class="sub">Une question sur une taille, un délai, un retour ? Écris-nous, réponse sous 24 h ouvrées.</p>
+    <form id="msgForm">
+      <div><label>Prénom</label><input required name="prenom"></div>
+      <div><label>Email</label><input required type="email" name="email"></div>
+      <div><label>Message</label><textarea required name="message"></textarea></div>
+      <button class="btn" type="submit">Envoyer</button>
+      <div class="ok" id="msgOk">Message reçu. 🌹</div>
+    </form>
+    <div style="margin-top:44px">
+      <details><summary>Quand aura lieu le premier drop ?</summary><p>À la date du compte à rebours ci-dessus. La liste d'attente est prévenue en premier, et les 10 premiers clients bénéficient de -10 % avec HIER10.</p></details>
+      <details><summary>Comment fonctionne la précommande ?</summary><p>Yesterday produit à la commande : ta commande déclenche la fabrication de ta pièce. Le délai exact est annoncé avant le paiement, sans stock dormant.</p></details>
+      <details><summary>Et les retours ?</summary><p>Tu disposes de 14 jours après réception pour changer d'avis, pièce non portée. Écris au service client, on t'explique la marche à suivre simplement.</p></details>
+      <details><summary>La broderie personnalisée, c'est quoi ?</summary><p>Un motif brodé au fil d'or à l'emplacement choisi, pour +15 € sur le prix de la pièce.</p></details>
+    </div>
+  </section>
+
+  <footer>
+    <img src="icons/logo.png" alt="Rose Yesterday">
+    <p class="mantra" id="mantraText">Hier construit notre futur. Nous portons la rose : l'épine pour blesser, le pétale pour tomber. Nous vendons des histoires, nous prenons des risques, et nous ne demandons pas la permission.</p>
+    <p>@yesterday.marque — yesterday.marque@outlook.com</p>
+  </footer>
+</main>
+
+
+<nav class="bottomnav">
+  <button id="navSite" class="active">Site</button>
+  <button id="navWait">Attente</button>
+</nav>
+
+<script>
+const KEY='yesterday_app_v1';
+const DEFAULTS={
+  heroTag:"Hier construit notre futur. Portez ses fleurs.",
+  manifesto:"Nous n'enterrons pas une foi. Nous enterrons une mode sans âme. Chaque classique a déjà vécu : à toi de lui donner une deuxième vie. Nous vendons des histoires, nous prenons des risques, et nous ne demandons pas la permission.",
+  mantra:"Hier construit notre futur. Nous portons la rose : l'épine pour blesser, le pétale pour tomber. Nous vendons des histoires, nous prenons des risques, et nous ne demandons pas la permission.",
+  dropDate:new Date(Date.now()+30*864e5).toISOString().slice(0,16),
+  sections:{collections:true,manifeste:true,duel:true,attente:true,participation:true,personnalisation:true,service:true},
+  products:[
+    {gamme:"Épine",name:"T-shirt Épine",desc:"Noir. Rose imprimée haut côté droit, grand visuel Klimt dans le dos.",price:29,visible:true},
+    {gamme:"Épine",name:"Sweat Épine",desc:"Bordeaux. Pics argentés sur les manches, bords déchirés, rose et YESTERDAY poitrine.",price:59,visible:true},
+    {gamme:"Tige",name:"T-shirt Tige",desc:"Bordeaux. Ce qui tient la rose debout : coupe nette, logo discret ton sur ton.",price:49,visible:true},
+    {gamme:"Tige",name:"Sweat Tige",desc:"Anthracite. Finitions soignées, surpiqûre rouge signature.",price:74,visible:true},
+    {gamme:"Pétale",name:"T-shirt Pétale",desc:"Anthracite. Logo à peine visible, pétales Picasso dans le dos.",price:69,visible:true},
+    {gamme:"Pétale",name:"Sweat Pétale",desc:"Vert nuit. Manches en pétales plats rouge satin et vert mat, parfait et épuré.",price:89,visible:true}
+  ],
+  waitlist:[],ideas:[],messages:[],orders:[],social:[],duel:{epine:0,petale:0,myVote:null},promoCode:'HIER10',promoPercent:10,promoLimit:10,links:{waitlist:'',instagram:'',tiktok:''}};
+let S;
+try{S={...structuredClone(DEFAULTS),...(JSON.parse(localStorage.getItem(KEY))||{})}}catch(e){S=structuredClone(DEFAULTS)}
+S.links={...DEFAULTS.links,...(S.links||{})};S.orders=S.orders||[];S.social=S.social||[];
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Pétales dessinés en code */
+for(let i=0;i<14;i++){const p=document.createElement('div');p.className='petal';const s=8+Math.random()*16;p.style.cssText=`left:${Math.random()*100}%;top:-5vh;width:${s}px;height:${s*1.4}px;animation-duration:${7+Math.random()*8}s;animation-delay:${-Math.random()*10}s;opacity:${.35+Math.random()*.5}`;$('#hero').appendChild(p)}
+/* Parallaxe rose */
+const rw=$('#rosewrap');
+addEventListener('pointermove',e=>{const x=(e.clientX/innerWidth-.5)*26,y=(e.clientY/innerHeight-.5)*18;rw.style.transform=`translate(calc(-50% + ${x}px),calc(-50% + ${y}px)) rotate(${x/8}deg)`});
+/* Sélecteurs de gamme */
+$$('.sel').forEach(b=>b.onclick=()=>{$$('.sel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.body.className=b.dataset.theme==='epine'?'':'theme-'+b.dataset.theme;$('#gammeName').textContent=b.textContent});
+
+function render(){
+  $('#heroTag').textContent=S.heroTag;
+  $('#manifestoText').textContent=S.manifesto;
+  $('#mantraText').textContent=S.mantra;
+  Object.entries(S.sections).forEach(([k,v])=>{const el=document.querySelector(`[data-section="${k}"]`);if(el)el.style.display=v?'':'none'});
+  $('#products').innerHTML=S.products.filter(p=>p.visible).map(p=>`<article class="card"><div class="gamme">${esc(p.gamme)}</div><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="price">${p.price} €</div><p class="small">Broderie personnalisée fil d'or : +15 €</p></article>`).join('');
+  $('#persoPiece').innerHTML=S.products.filter(p=>p.visible).map((p,i)=>`<option value="${p.price}">${esc(p.name)} — ${p.price} €</option>`).join('');
+  updatePerso();updateDuel();updatePlaces();
+}
+function updatePerso(){const v=+($('#persoPiece').value||0);$('#persoPrice').textContent=v?`Total avec broderie : ${v+15} €`:''}
+$('#persoPiece').onchange=updatePerso;
+function updatePlaces(){const left=Math.max(0,S.promoLimit-S.waitlist.length);$('#promoCode').textContent=S.promoCode;$('#promoLine').innerHTML=`Les ${S.promoLimit} premiers clients reçoivent <b>-${S.promoPercent} %</b> avec le code`;$('#placesText').textContent=left>0?`Plus que ${left} place${left>1?'s':''} sur ${S.promoLimit} pour le code ${S.promoCode}.`:`Les ${S.promoLimit} codes ${S.promoCode} sont partis. La liste d'attente reste ouverte pour le drop.`}
+function updateDuel(){const{epine:e,petale:p}=S.duel;$('#scoreE').textContent=e;$('#scoreP').textContent=p;const t=e+p;$('#duelBar').style.width=(t?e/t*100:50)+'%';$('#duelText').textContent=t?`Épine ${Math.round(e/t*100)} % — Pétale ${Math.round(p/t*100)} % (${t} vote${t>1?'s':''})`:'Aucun vote pour l\'instant. À toi de choisir.';$('#voteEpine').classList.toggle('active',S.duel.myVote==='epine');$('#votePetale').classList.toggle('active',S.duel.myVote==='petale')}
+function vote(camp){if(S.duel.myVote===camp)return;if(S.duel.myVote)S.duel[S.duel.myVote]--;S.duel[camp]++;S.duel.myVote=camp;save();updateDuel()}
+$('#voteEpine').onclick=()=>vote('epine');$('#votePetale').onclick=()=>vote('petale');
+/* Compte à rebours */
+setInterval(()=>{let d=new Date(S.dropDate)-Date.now();if(d<0)d=0;$('#cdJ').textContent=Math.floor(d/864e5);$('#cdH').textContent=Math.floor(d/36e5)%24;$('#cdM').textContent=Math.floor(d/6e4)%60;$('#cdS').textContent=Math.floor(d/1e3)%60},1000);
+/* Formulaires */
+$('#waitForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const email=f.get('email').trim().toLowerCase();const ex=S.waitlist.find(w=>w.email===email);
+  if(ex){ex.camp=f.get('camp');ex.piece=f.get('piece')}else S.waitlist.push({prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),date:new Date().toISOString()});
+  save();render();const rank=S.waitlist.findIndex(w=>w.email===email)+1;const ok=$('#waitOk');ok.style.display='block';
+  ok.innerHTML=`Bienvenue chez les héritiers, ${esc(f.get('prenom'))}. 🌹 Tu es n°${rank} sur la liste, camp ${esc(f.get('camp'))}.`+(rank<=S.promoLimit?`<br>Ton code : <b>${esc(S.promoCode)}</b> (-${S.promoPercent} %, réservé aux ${S.promoLimit} premiers clients).`:`<br>Les ${S.promoLimit} codes ${esc(S.promoCode)} sont déjà partis, mais tu seras prévenu en premier du drop.`);
+  e.target.reset()};
+$('#ideaForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.ideas.push({categorie:f.get('categorie'),titre:f.get('titre'),idee:f.get('idee'),prenom:f.get('prenom'),email:f.get('email'),date:new Date().toISOString()});save();render();$('#ideaOk').style.display='block';e.target.reset()};
+$('#persoForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.messages.push({type:'Personnalisation',prenom:f.get('prenom'),email:f.get('email'),message:`${e.target.piece.selectedOptions[0].textContent} — ${f.get('emplacement')}`,date:new Date().toISOString()});save();render();$('#persoOk').style.display='block';e.target.reset()};
+$('#msgForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.messages.push({type:'Service client',prenom:f.get('prenom'),email:f.get('email'),message:f.get('message'),date:new Date().toISOString()});save();render();$('#msgOk').style.display='block';e.target.reset()};
+/* Navigation */
+$('#navSite').onclick=()=>scrollTo({top:0,behavior:'smooth'});
+$('#navWait').onclick=()=>document.getElementById('attente').scrollIntoView({behavior:'smooth'});
+/* Installation PWA */
+let deferred=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e});
+$('#btnInstall').onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice;deferred=null}else alert("Sur Android : menu ⋮ du navigateur → « Ajouter à l'écran d'accueil » / « Installer l'application ». Sur PC Chrome/Edge : icône d'installation dans la barre d'adresse. L'installation marche une fois l'app hébergée en HTTPS (voir README).")};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+render();
+</script>
+</body>
+</html>
