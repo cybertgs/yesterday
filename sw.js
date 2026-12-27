@@ -1,4 +1,4 @@
-const CACHE = 'yesterday-app-v4';
+const CACHE = 'yesterday-app-v5';
 const ASSETS = [
   './',
   './index.html',
