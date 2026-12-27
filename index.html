@@ -207,6 +207,7 @@ footer img{width:110px;opacity:.9}
       <div><label>Pièce souhaitée</label>
         <select name="piece"><option>T-shirt</option><option>Sweat à capuche</option><option>Les deux</option></select></div>
       <label class="check"><input type="checkbox" required name="consent"> J'accepte de recevoir les nouvelles du premier drop Yesterday par email. Désinscription possible à tout moment.</label>
+      <p class="small">Tes données sont utilisées uniquement pour Yesterday (premier drop et ta demande), jamais revendues.</p>
       <button class="btn" type="submit">Rejoindre la liste d'attente</button>
       <div class="ok" id="waitOk"></div>
     </form>
@@ -222,6 +223,7 @@ footer img{width:110px;opacity:.9}
       <div><label>Prénom</label><input required name="prenom"></div>
       <div><label>Email</label><input required type="email" name="email"></div>
       <label class="check"><input type="checkbox" required> J'accepte que Yesterday lise mon idée et me recontacte.</label>
+      <p class="small">Tes données sont utilisées uniquement pour Yesterday (premier drop et ta demande), jamais revendues.</p>
       <button class="btn" type="submit">Envoyer mon idée</button>
       <div class="ok" id="ideaOk">Votre idée est entre de bonnes mains. 🌹</div>
     </form>
@@ -236,6 +238,7 @@ footer img{width:110px;opacity:.9}
       <div><label>Prénom</label><input required name="prenom"></div>
       <div><label>Email</label><input required type="email" name="email"></div>
       <p class="price" id="persoPrice"></p>
+      <p class="small">Tes données sont utilisées uniquement pour Yesterday (premier drop et ta demande), jamais revendues.</p>
       <button class="btn" type="submit">Demander cette personnalisation</button>
       <div class="ok" id="persoOk">Demande reçue. On te répond avant le drop. 🌹</div>
     </form>
@@ -248,6 +251,7 @@ footer img{width:110px;opacity:.9}
       <div><label>Prénom</label><input required name="prenom"></div>
       <div><label>Email</label><input required type="email" name="email"></div>
       <div><label>Message</label><textarea required name="message"></textarea></div>
+      <p class="small">Tes données sont utilisées uniquement pour Yesterday (premier drop et ta demande), jamais revendues.</p>
       <button class="btn" type="submit">Envoyer</button>
       <div class="ok" id="msgOk">Message reçu. 🌹</div>
     </form>
@@ -283,6 +287,7 @@ footer img{width:110px;opacity:.9}
 <div><label>Code postal</label><input required name="cp" autocomplete="postal-code"></div>
 <div><label>Ville</label><input required name="ville" autocomplete="address-level2"></div>
 <label class="check"><input type="checkbox" required name="consent"> J'accepte que Yesterday me contacte par email pour confirmer ma précommande, le délai, les frais de port et le paiement.</label>
+<p class="small">Tes données sont utilisées uniquement pour Yesterday (confirmation et suivi de ta précommande), jamais revendues.</p>
 <button class="btn" type="submit" id="payBtn">Valider ma précommande</button>
 <p class="small">Aucun numéro de carte ne t'est demandé sur ce site. Le paiement se fait uniquement via un lien de paiement sécurisé envoyé par email, avant fabrication.</p>
 <div class="ok" id="checkoutOk"></div>
@@ -351,15 +356,38 @@ function vote(camp){if(S.duel.myVote===camp)return;if(S.duel.myVote)S.duel[S.due
 $('#voteEpine').onclick=()=>vote('epine');$('#votePetale').onclick=()=>vote('petale');
 /* Compte à rebours */
 setInterval(()=>{let d=new Date(S.dropDate)-Date.now();if(d<0)d=0;$('#cdJ').textContent=Math.floor(d/864e5);$('#cdH').textContent=Math.floor(d/36e5)%24;$('#cdM').textContent=Math.floor(d/6e4)%60;$('#cdS').textContent=Math.floor(d/1e3)%60},1000);
+/* Centralisation des inscriptions et demandes : envoi email à la boîte Yesterday via FormSubmit (AJAX).
+   En cas d'échec réseau, la soumission reste en file locale et repart au prochain chargement. */
+const FORM_ENDPOINT='https://formsubmit.co/ajax/yesterday.marque@outlook.com';
+const OUTBOX_KEY='yesterday_outbox_v1';
+const loadOutbox=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX_KEY))||[]}catch(e){return[]}};
+const saveOutbox=q=>{try{localStorage.setItem(OUTBOX_KEY,JSON.stringify(q))}catch(e){}};
+async function postCentral(payload){
+  const r=await fetch(FORM_ENDPOINT,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok||d.success===false||d.success==='false')throw new Error('envoi refusé');
+}
+function sendCentral(payload){
+  const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),payload};
+  const q=loadOutbox();q.push(item);saveOutbox(q);
+  postCentral(payload).then(()=>saveOutbox(loadOutbox().filter(x=>x.id!==item.id))).catch(()=>{});
+}
+async function flushOutbox(){
+  for(const item of loadOutbox()){
+    try{await postCentral(item.payload);saveOutbox(loadOutbox().filter(x=>x.id!==item.id))}catch(e){break}
+  }
+}
+flushOutbox();
 /* Formulaires */
 $('#waitForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const email=f.get('email').trim().toLowerCase();const ex=S.waitlist.find(w=>w.email===email);
   if(ex){ex.camp=f.get('camp');ex.piece=f.get('piece')}else S.waitlist.push({prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),date:new Date().toISOString()});
   save();render();const rank=S.waitlist.findIndex(w=>w.email===email)+1;const ok=$('#waitOk');ok.style.display='block';
   ok.innerHTML=`Bienvenue chez les héritiers, ${esc(f.get('prenom'))}. 🌹 Tu es n°${rank} sur la liste, camp ${esc(f.get('camp'))}.`+(rank<=S.promoLimit?`<br>Ton code : <b>${esc(S.promoCode)}</b> (-${S.promoPercent} %, réservé aux ${S.promoLimit} premiers clients).`:`<br>Les ${S.promoLimit} codes ${esc(S.promoCode)} sont déjà partis, mais tu seras prévenu en premier du drop.`);
+  sendCentral({_subject:"Yesterday — Nouvelle inscription liste d'attente HIER10",_template:'table',_captcha:'false',_replyto:email,prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),code:S.promoCode,rang:rank,date:new Date().toISOString()});
   e.target.reset()};
-$('#ideaForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.ideas.push({categorie:f.get('categorie'),titre:f.get('titre'),idee:f.get('idee'),prenom:f.get('prenom'),email:f.get('email'),date:new Date().toISOString()});save();render();$('#ideaOk').style.display='block';e.target.reset()};
-$('#persoForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.messages.push({type:'Personnalisation',prenom:f.get('prenom'),email:f.get('email'),message:`${e.target.piece.selectedOptions[0].textContent} — ${f.get('emplacement')}`,date:new Date().toISOString()});save();render();$('#persoOk').style.display='block';e.target.reset()};
-$('#msgForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);S.messages.push({type:'Service client',prenom:f.get('prenom'),email:f.get('email'),message:f.get('message'),date:new Date().toISOString()});save();render();$('#msgOk').style.display='block';e.target.reset()};
+$('#ideaForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const idea={categorie:f.get('categorie'),titre:f.get('titre'),idee:f.get('idee'),prenom:f.get('prenom'),email:f.get('email'),date:new Date().toISOString()};S.ideas.push(idea);save();render();sendCentral({_subject:'Yesterday — Nouvelle idée Participation',_template:'table',_captcha:'false',_replyto:idea.email,...idea});$('#ideaOk').style.display='block';e.target.reset()};
+$('#persoForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const msg={type:'Personnalisation',prenom:f.get('prenom'),email:f.get('email'),message:`${e.target.piece.selectedOptions[0].textContent} — ${f.get('emplacement')}`,date:new Date().toISOString()};S.messages.push(msg);save();render();sendCentral({_subject:'Yesterday — Demande de personnalisation',_template:'table',_captcha:'false',_replyto:msg.email,...msg});$('#persoOk').style.display='block';e.target.reset()};
+$('#msgForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const msg={type:'Service client',prenom:f.get('prenom'),email:f.get('email'),message:f.get('message'),date:new Date().toISOString()};S.messages.push(msg);save();render();sendCentral({_subject:'Yesterday — Message service client',_template:'table',_captcha:'false',_replyto:msg.email,...msg});$('#msgOk').style.display='block';e.target.reset()};
 /* Navigation */
 $('#navSite').onclick=()=>scrollTo({top:0,behavior:'smooth'});
 $('#navWait').onclick=()=>document.getElementById('attente').scrollIntoView({behavior:'smooth'});
@@ -448,6 +476,7 @@ $('#checkoutForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target
   lignes:cart.map(l=>{const p=prodById(l.id);return{piece:p.name,coloris:p.coloris,taille:l.size,quantite:l.qty,prix:p.price}}),
   codePromo:promoApplied?S.promoCode:null,sousTotal:t.sub,remise:t.disc,total:t.total,statut:STRIPE_PAYMENT_LINK?'Paiement à finaliser':'Précommande à confirmer par email'};
  S.orders.push(order);save();
+ sendCentral({_subject:'Yesterday — Nouvelle précommande '+order.ref,_template:'table',_captcha:'false',_replyto:order.client.email,reference:order.ref,date:order.date,prenom:order.client.prenom,email:order.client.email,adresse:order.client.adresse,codePostal:order.client.cp,ville:order.client.ville,lignes:order.lignes.map(l=>`${l.piece} (${l.coloris}) — taille ${l.taille} × ${l.quantite} — ${l.prix} €`).join('\n'),codePromo:order.codePromo||'aucun',sousTotal:order.sousTotal+' €',remise:order.remise+' €',total:order.total+' €',statut:order.statut});
  const ok=$('#checkoutOk');ok.style.display='block';
  if(STRIPE_PAYMENT_LINK){ok.innerHTML=`Précommande ${order.ref} enregistrée. Redirection vers le paiement sécurisé…`;cart=[];promoApplied=false;saveCart();updateCartBadge();setTimeout(()=>location.href=STRIPE_PAYMENT_LINK,1200)}
  else{ok.innerHTML=`Merci ${esc(order.client.prenom)} 🌹 Précommande <b>${order.ref}</b> enregistrée pour ${fmt(order.total)} (frais de port à confirmer).<br>Tu recevras par email la confirmation, le délai exact et le lien de paiement sécurisé avant fabrication. Aucun paiement n'a été pris sur ce site.`;cart=[];promoApplied=false;saveCart();updateCartBadge();e.target.reset()}};
