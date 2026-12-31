@@ -356,23 +356,46 @@ function vote(camp){if(S.duel.myVote===camp)return;if(S.duel.myVote)S.duel[S.due
 $('#voteEpine').onclick=()=>vote('epine');$('#votePetale').onclick=()=>vote('petale');
 /* Compte à rebours */
 setInterval(()=>{let d=new Date(S.dropDate)-Date.now();if(d<0)d=0;$('#cdJ').textContent=Math.floor(d/864e5);$('#cdH').textContent=Math.floor(d/36e5)%24;$('#cdM').textContent=Math.floor(d/6e4)%60;$('#cdS').textContent=Math.floor(d/1e3)%60},1000);
-/* Centralisation des inscriptions et demandes : envoi email à la boîte Yesterday via FormSubmit (AJAX).
-   En cas d'échec réseau, la soumission reste en file locale et repart au prochain chargement. */
-const FORM_ENDPOINT='https://formsubmit.co/ajax/yesterday.marque@outlook.com';
+/* Centralisation des inscriptions et demandes : envoi email à la boîte Yesterday (yesterday.marque@outlook.com)
+   via un service gratuit qui répond (FormSubmit est mort : son domaine ne résout plus).
+   --- À CONFIGURER PAR JOHAN (2 lignes) ---
+   Web3Forms (par défaut) : clé gratuite reçue par email sur web3forms.com -> WEB3FORMS_KEY.
+   Formspree (secours)    : SEND_SERVICE='formspree' et identifiant du formulaire (ex. 'xabcdwxy') -> FORMSPREE_ID.
+   Clé vide = rien ne part : la soumission reste en file locale et repartira quand la clé sera posée. */
+const SEND_SERVICE='formspree';
+const WEB3FORMS_KEY='';
+const FORMSPREE_ID='myejvdqw';
 const OUTBOX_KEY='yesterday_outbox_v1';
 const loadOutbox=()=>{try{return JSON.parse(localStorage.getItem(OUTBOX_KEY))||[]}catch(e){return[]}};
 const saveOutbox=q=>{try{localStorage.setItem(OUTBOX_KEY,JSON.stringify(q))}catch(e){}};
+function toWeb3(p){const o={access_key:WEB3FORMS_KEY,from_name:'Site Yesterday'};
+  for(const k in p){if(k==='_subject')o.subject=p[k];else if(k==='_replyto')o.replyto=p[k];else if(k!=='_template'&&k!=='_captcha')o[k]=p[k]}
+  return o}
+function toFormspree(p){const o={_subject:p._subject||'Message du site Yesterday'};
+  for(const k in p){if(k==='_replyto')o.replyto=p[k];else if(k[0]!=='_')o[k]=p[k]}
+  return o}
 async function postCentral(payload){
-  const r=await fetch(FORM_ENDPOINT,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
-  const d=await r.json().catch(()=>({}));
-  if(!r.ok||d.success===false||d.success==='false')throw new Error('envoi refusé');
+  const service=SEND_SERVICE==='formspree'?{url:'https://formspree.io/f/'+FORMSPREE_ID,body:toFormspree(payload),ok:d=>d.ok===true||d.success===true}
+    :{url:'https://api.web3forms.com/submit',body:toWeb3(payload),ok:d=>d.success===true};
+  if(service===undefined||(SEND_SERVICE==='formspree'?!FORMSPREE_ID:!WEB3FORMS_KEY))throw new Error('service d\'envoi non configuré');
+  const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),12000);
+  try{
+    const r=await fetch(service.url,{method:'POST',keepalive:true,signal:ctl.signal,headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(service.body)});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok||!service.ok(d))throw new Error(d.message||d.error||('envoi refusé '+r.status));
+  }finally{clearTimeout(t)}
 }
-function sendCentral(payload){
+const SEND_READY=()=>SEND_SERVICE==='formspree'?!!FORMSPREE_ID:!!WEB3FORMS_KEY;
+function sendCentral(payload,stateEl){
   const item={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),payload};
   const q=loadOutbox();q.push(item);saveOutbox(q);
-  postCentral(payload).then(()=>saveOutbox(loadOutbox().filter(x=>x.id!==item.id))).catch(()=>{});
+  if(stateEl)stateEl.textContent=SEND_READY()?'Envoi en cours…':'Inscription gardée sur cet appareil : l\'envoi automatique n\'est pas encore actif.';
+  if(!SEND_READY())return Promise.resolve(false);
+  return postCentral(payload).then(()=>{saveOutbox(loadOutbox().filter(x=>x.id!==item.id));if(stateEl)stateEl.textContent='Inscription envoyée à Yesterday.';return true})
+    .catch(()=>{if(stateEl)stateEl.textContent="Service d'envoi injoignable : ton inscription est gardée sur cet appareil et repartira automatiquement.";return false});
 }
 async function flushOutbox(){
+  if(!SEND_READY())return;
   for(const item of loadOutbox()){
     try{await postCentral(item.payload);saveOutbox(loadOutbox().filter(x=>x.id!==item.id))}catch(e){break}
   }
@@ -383,7 +406,8 @@ $('#waitForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);co
   if(ex){ex.camp=f.get('camp');ex.piece=f.get('piece')}else S.waitlist.push({prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),date:new Date().toISOString()});
   save();render();const rank=S.waitlist.findIndex(w=>w.email===email)+1;const ok=$('#waitOk');ok.style.display='block';
   ok.innerHTML=`Bienvenue chez les héritiers, ${esc(f.get('prenom'))}. 🌹 Tu es n°${rank} sur la liste, camp ${esc(f.get('camp'))}.`+(rank<=S.promoLimit?`<br>Ton code : <b>${esc(S.promoCode)}</b> (-${S.promoPercent} %, réservé aux ${S.promoLimit} premiers clients).`:`<br>Les ${S.promoLimit} codes ${esc(S.promoCode)} sont déjà partis, mais tu seras prévenu en premier du drop.`);
-  sendCentral({_subject:"Yesterday — Nouvelle inscription liste d'attente HIER10",_template:'table',_captcha:'false',_replyto:email,prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),code:S.promoCode,rang:rank,date:new Date().toISOString()});
+  ok.insertAdjacentHTML('beforeend','<br><small class="sendState" style="opacity:.85"></small>');
+  sendCentral({_subject:"Yesterday — Nouvelle inscription liste d'attente HIER10",_template:'table',_captcha:'false',_replyto:email,prenom:f.get('prenom'),email,camp:f.get('camp'),piece:f.get('piece'),code:S.promoCode,rang:rank,consentement:'oui (case cochée)',dateConsentement:new Date().toISOString(),date:new Date().toISOString()},ok.querySelector('.sendState'));
   e.target.reset()};
 $('#ideaForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const idea={categorie:f.get('categorie'),titre:f.get('titre'),idee:f.get('idee'),prenom:f.get('prenom'),email:f.get('email'),date:new Date().toISOString()};S.ideas.push(idea);save();render();sendCentral({_subject:'Yesterday — Nouvelle idée Participation',_template:'table',_captcha:'false',_replyto:idea.email,...idea});$('#ideaOk').style.display='block';e.target.reset()};
 $('#persoForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.target);const msg={type:'Personnalisation',prenom:f.get('prenom'),email:f.get('email'),message:`${e.target.piece.selectedOptions[0].textContent} — ${f.get('emplacement')}`,date:new Date().toISOString()};S.messages.push(msg);save();render();sendCentral({_subject:'Yesterday — Demande de personnalisation',_template:'table',_captcha:'false',_replyto:msg.email,...msg});$('#persoOk').style.display='block';e.target.reset()};
